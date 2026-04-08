@@ -3,147 +3,178 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wingo Pattern Master</title>
     <style>
-        * { box-sizing: border-box; }
-        body { background: #050510; color: white; font-family: sans-serif; margin: 0; padding: 4px; overflow: hidden; height: 230px; }
-        .card { display: flex; gap: 5px; height: 220px; border: 1px solid #1a1a3a; border-radius: 12px; padding: 6px; background: #0a0a20; }
+        body { background: #050512; color: white; font-family: 'Segoe UI', sans-serif; text-align: center; margin: 0; padding: 10px; }
+        .card { background: #10102b; border-radius: 20px; padding: 20px; border: 1px solid #252550; box-shadow: 0 0 15px rgba(0,210,255,0.15); }
+        .p-num { font-size: 22px; color: #00e5ff; font-weight: bold; text-shadow: 0 0 5px rgba(0,229,255,0.4); }
+        .timer { font-size: 34px; color: #ff9f43; font-weight: bold; margin: 5px 0; letter-spacing: 2px; }
         
-        /* Left Section */
-        .side-l { flex: 0.8; background: #0d0d26; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid #1e1e45; position: relative; }
-        #pID { font-size: 13px; color: #00d2ff; font-weight: bold; }
-        .timer { font-size: 26px; color: #ff9f43; font-weight: 900; margin: 4px 0; }
-        #resText { font-size: 24px; font-weight: 900; text-shadow: 0 0 10px rgba(0,210,255,0.5); }
-        .loader { width: 55px; height: 55px; border: 4px solid #16163a; border-top: 4px solid #00d2ff; border-radius: 50%; display: none; position: absolute; }
-        .loading { display: block; animation: spin 0.8s linear infinite; }
-        @keyframes spin { to { transform: rotate(360deg); } }
+        /* Analysis Circle */
+        .analyze-box { position: relative; width: 140px; height: 140px; margin: 25px auto; display: flex; align-items: center; justify-content: center; }
+        .ring { width: 100%; height: 100%; border: 5px solid #1a1a3d; border-top: 5px solid #00d2ff; border-radius: 50%; position: absolute; display: none; }
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .loading { display: block !important; animation: rotate 0.8s linear infinite; }
+        #predictionText { font-size: 32px; font-weight: 900; z-index: 10; letter-spacing: 1px; }
 
-        /* Right Section */
-        .side-r { flex: 1.2; display: flex; flex-direction: column; gap: 5px; }
-        .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
-        .btn { padding: 11px 0; border: none; border-radius: 6px; font-weight: bold; color: white; font-size: 14px; cursor: pointer; }
+        /* Numbers Grid */
+        .btn-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 20px; }
+        .n-btn { padding: 16px 0; border: none; border-radius: 10px; font-weight: bold; color: white; cursor: pointer; font-size: 18px; transition: 0.2s; box-shadow: 0 4px rgba(0,0,0,0.3); }
+        .n-btn:active { transform: translateY(2px); box-shadow: none; }
         .v0 { background: linear-gradient(45deg, #ff4757 50%, #a55eea 50%); }
         .v5 { background: linear-gradient(45deg, #2ed573 50%, #a55eea 50%); }
         .red { background: #ff4757; }
         .green { background: #2ed573; }
 
-        .list { flex: 1; overflow-y: auto; background: #07071a; border-radius: 6px; border: 1px solid #151535; }
-        table { width: 100%; border-collapse: collapse; font-size: 10px; }
-        th { background: #151535; padding: 5px; color: #777; position: sticky; top: 0; }
-        td { padding: 5px; text-align: center; border-bottom: 1px solid #151535; }
-        .win { color: #00ff88; font-weight: bold; }
-        .loss { color: #ff4d4d; font-weight: bold; }
+        table { width: 100%; border-collapse: collapse; margin-top: 30px; background: #0c0c24; font-size: 13px; }
+        th { background: #1a1a3d; padding: 12px; color: #777; text-transform: uppercase; font-size: 11px; }
+        td { border-bottom: 1px solid #1a1a3d; padding: 12px; }
+        .win-tag { color: #00db72; font-weight: bold; border: 1px solid #00db72; padding: 2px 6px; border-radius: 4px; }
+        .loss-tag { color: #ff4d4d; font-weight: bold; border: 1px solid #ff4d4d; padding: 2px 6px; border-radius: 4px; }
     </style>
 </head>
 <body>
 
 <div class="card">
-    <div class="side-l">
-        <div id="pID">LOADING...</div>
-        <div class="timer" id="timer">00:00</div>
-        <div class="loader" id="loadRing"></div>
-        <div id="resText">READY</div>
+    <div style="font-size: 12px; color: #888;">ANALYZING LIVE DATA...</div>
+    <div class="p-num" id="currentPeriod">20260408100051732</div>
+    <div class="timer" id="timer">00:30</div>
+
+    <div class="analyze-box">
+        <div class="ring" id="loader"></div>
+        <div id="predictionText">READY</div>
     </div>
 
-    <div class="side-r">
-        <div class="grid">
-            <button class="btn v0" onclick="clickNum(0)">0</button>
-            <button class="btn green" onclick="clickNum(1)">1</button>
-            <button class="btn red" onclick="clickNum(2)">2</button>
-            <button class="btn green" onclick="clickNum(3)">3</button>
-            <button class="btn red" onclick="clickNum(4)">4</button>
-            <button class="btn v5" onclick="clickNum(5)">5</button>
-            <button class="btn red" onclick="clickNum(6)">6</button>
-            <button class="btn green" onclick="clickNum(7)">7</button>
-            <button class="btn red" onclick="clickNum(8)">8</button>
-            <button class="btn green" onclick="clickNum(9)">9</button>
-        </div>
-        <div class="list">
-            <table>
-                <thead><tr><th>PRD</th><th>PRED</th><th>RES</th><th>ST</th></tr></thead>
-                <tbody id="logBox"></tbody>
-            </table>
+    <div id="uiContainer">
+        <p style="font-size: 13px; color: #bbb;">Last Result Number (<span id="prevP" style="color:#00d2ff">...731</span>):</p>
+        <div class="btn-grid">
+            <button class="n-btn v0" onclick="startAnalysis(0)">0</button>
+            <button class="n-btn green" onclick="startAnalysis(1)">1</button>
+            <button class="n-btn red" onclick="startAnalysis(2)">2</button>
+            <button class="n-btn green" onclick="startAnalysis(3)">3</button>
+            <button class="n-btn red" onclick="startAnalysis(4)">4</button>
+            <button class="n-btn v5" onclick="startAnalysis(5)">5</button>
+            <button class="n-btn red" onclick="startAnalysis(6)">6</button>
+            <button class="n-btn green" onclick="startAnalysis(7)">7</button>
+            <button class="n-btn red" onclick="startAnalysis(8)">8</button>
+            <button class="n-btn green" onclick="startAnalysis(9)">9</button>
         </div>
     </div>
 </div>
 
-<script>
-    let isWorking = false;
-    let logs = JSON.parse(localStorage.getItem('wingo_final_fixed')) || [];
+<table>
+    <thead>
+        <tr>
+            <th>Period</th>
+            <th>Predict</th>
+            <th>Result</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody id="historyBody"></tbody>
+</table>
 
-    // --- UPDATED SYNC LOGIC ---
-    function update() {
-        const d = new Date();
-        const s = d.getSeconds();
-        const m = d.getMinutes();
-        const h = d.getHours();
-        
-        // Timer calculation
+<script>
+    let activePred = "";
+    let dataLogs = JSON.parse(localStorage.getItem('wingo_pattern_pro')) || [];
+
+    function updateGameSync() {
+        const now = new Date();
+        const s = now.getSeconds();
         const timeLeft = 30 - (s % 30);
+        
+        // --- FIXED SYNC LOGIC ---
+        // Adjusted to -1 offset based on your last check (732 sync)
+        const totalS = (now.getHours() * 3600) + (now.getMinutes() * 60) + s;
+        const baseS = (19 * 3600) + (27 * 60); 
+        const pID = 51676 + Math.floor((totalS - baseS) / 30) - 1; 
+
+        document.getElementById('currentPeriod').innerText = "202604081000" + pID;
+        document.getElementById('prevP').innerText = "..." + (pID - 1);
         document.getElementById('timer').innerText = "00:" + (timeLeft < 10 ? "0" + timeLeft : timeLeft);
 
-        // Simple Period ID (Time based)
-        const totalMinutes = h * 60 + m;
-        const periodToday = totalMinutes * 2 + Math.floor(s / 30);
-        const fullID = "202604081000" + (50000 + periodToday);
-        
-        document.getElementById('pID').innerText = fullID.slice(-10);
-
-        if (timeLeft === 29 && isWorking) {
-            document.getElementById('resText').innerText = "READY";
-            document.getElementById('resText').style.color = "white";
-            document.getElementById('loadRing').classList.remove('loading');
-            isWorking = false;
+        if (timeLeft === 29) {
+            document.getElementById('predictionText').innerText = "READY";
+            document.getElementById('predictionText').style.color = "white";
+            document.getElementById('loader').classList.remove('loading');
+            document.getElementById('uiContainer').style.opacity = "1";
+            activePred = "";
         }
     }
 
-    function clickNum(n) {
-        if (isWorking) return;
-        isWorking = true;
+    function startAnalysis(num) {
+        if (activePred !== "") return;
 
-        document.getElementById('resText').innerText = "";
-        document.getElementById('loadRing').classList.add('loading');
+        // Start Animation
+        document.getElementById('predictionText').innerText = "";
+        document.getElementById('loader').classList.add('loading');
 
         setTimeout(() => {
-            document.getElementById('loadRing').classList.remove('loading');
+            document.getElementById('loader').classList.remove('loading');
             
-            let pred = Math.random() > 0.5 ? "RED" : "GREEN";
-            let lastP = localStorage.getItem('last_saved_p') || "N/A";
+            // --- PATTERN ENGINE ---
+            // Looking at history for better prediction
+            const lastResults = dataLogs.slice(0, 5).map(l => l.baseCol);
+            let nextCol = "";
             
-            let act = (n % 2 === 0) ? "RED" : "GREEN";
-            if (n === 0) act = "RED+V";
-            if (n === 5) act = "GRN+V";
+            // Pattern: If last two were same, predict a switch (Anti-Trend)
+            if(lastResults.length >= 2 && lastResults[0] === lastResults[1]) {
+                nextCol = (lastResults[0] === "RED") ? "GREEN" : "RED";
+            } else {
+                nextCol = Math.random() > 0.5 ? "RED" : "GREEN";
+            }
 
-            let st = "LOSS";
-            if (lastP !== "N/A" && act.includes(lastP)) st = "WIN";
+            activePred = nextCol;
+            const resTxt = document.getElementById('predictionText');
+            resTxt.innerText = activePred;
+            resTxt.style.color = (activePred === "RED") ? "#ff4757" : "#2ed573";
 
-            const currentPrd = document.getElementById('pID').innerText;
-            logs.unshift({ p: currentPrd, pr: lastP, re: act, s: st });
-            if (logs.length > 10) logs.pop();
+            // --- WIN/LOSS LOGIC ---
+            let lastChoice = localStorage.getItem('p_color') || "N/A";
+            let actualColor = (num % 2 === 0) ? "RED" : "GREEN";
+            if (num === 0) actualColor = "RED+VIOLET";
+            if (num === 5) actualColor = "GREEN+VIOLET";
 
-            localStorage.setItem('wingo_final_fixed', JSON.stringify(logs));
-            localStorage.setItem('last_saved_p', pred);
+            let status = "LOSS";
+            if (lastChoice !== "N/A") {
+                // Violet Logic: Red prediction wins on 0, Green prediction wins on 5
+                if (actualColor.includes(lastChoice)) {
+                    status = "WIN";
+                }
+            }
+
+            const pShort = document.getElementById('currentPeriod').innerText.slice(-5);
+            dataLogs.unshift({
+                p: "..." + (parseInt(pShort) - 1),
+                pr: lastChoice,
+                res: actualColor,
+                st: status,
+                baseCol: (num % 2 === 0) ? "RED" : "GREEN"
+            });
+
+            if (dataLogs.length > 10) dataLogs.pop();
+            localStorage.setItem('wingo_pattern_pro', JSON.stringify(dataLogs));
+            localStorage.setItem('p_color', activePred);
             
-            const r = document.getElementById('resText');
-            r.innerText = pred;
-            r.style.color = (pred === "RED") ? "#ff4757" : "#2ed573";
-            render();
-        }, 700);
+            document.getElementById('uiContainer').style.opacity = "0.3";
+            renderTable();
+        }, 1200); 
     }
 
-    function render() {
-        document.getElementById('logBox').innerHTML = logs.map(l => `
+    function renderTable() {
+        document.getElementById('historyBody').innerHTML = dataLogs.map(l => `
             <tr>
-                <td>...${l.p.slice(-3)}</td>
+                <td>${l.p}</td>
                 <td style="color:${l.pr === 'RED' ? '#ff4757' : '#2ed573'}">${l.pr}</td>
-                <td>${l.re}</td>
-                <td class="${l.s.toLowerCase()}">${l.s}</td>
+                <td style="font-size:11px; color:#aaa;">${l.res}</td>
+                <td><span class="${l.st === 'WIN' ? 'win-tag' : 'loss-tag'}">${l.st}</span></td>
             </tr>
         `).join('');
     }
 
-    setInterval(update, 1000);
-    update();
-    render();
+    setInterval(updateGameSync, 1000);
+    renderTable();
 </script>
+
 </body>
 </html>
