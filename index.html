@@ -4,67 +4,64 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <style>
-        body { background: #050515; color: white; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 4px; overflow: hidden; height: 220px; }
-        .container { display: flex; gap: 6px; height: 100%; }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { background: #050510; color: white; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 4px; overflow: hidden; height: 230px; }
+        .main-card { display: flex; gap: 5px; height: 222px; border: 1px solid #1a1a3a; border-radius: 12px; padding: 5px; background: linear-gradient(145deg, #0a0a20, #050510); }
         
-        /* Left: Prediction & Scanning */
-        .left-panel { flex: 0.8; background: #0c0c25; border-radius: 12px; border: 1px solid #1e1e45; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
-        .prd-info { font-size: 10px; color: #00d2ff; text-transform: uppercase; letter-spacing: 1px; }
-        .timer { font-size: 20px; color: #ff9f43; font-weight: bold; margin: 2px 0; }
+        /* Left: Status & Prediction */
+        .side-l { flex: 0.75; background: #0d0d26; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; border: 1px solid #1e1e45; }
+        #pID { font-size: 11px; color: #00d2ff; font-weight: bold; letter-spacing: 1px; }
+        .timer { font-size: 24px; color: #ff9f43; font-weight: 900; margin: 2px 0; font-family: monospace; }
         
-        .loader { width: 65px; height: 65px; border: 3px solid #151535; border-top: 3px solid #00d2ff; border-radius: 50%; display: none; }
-        .loading { display: block; animation: spin 0.7s linear infinite; }
+        .ring { width: 60px; height: 60px; border: 4px solid #16163a; border-top: 4px solid #00d2ff; border-radius: 50%; display: none; position: absolute; }
+        .loading { display: block; animation: spin 0.8s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
-        #resText { font-size: 22px; font-weight: 900; position: absolute; top: 58%; text-shadow: 0 0 10px rgba(0,210,255,0.4); }
+        #resText { font-size: 26px; font-weight: 900; z-index: 5; text-shadow: 0 0 10px rgba(0,210,255,0.5); }
 
-        /* Right: Inputs & History */
-        .right-panel { flex: 1.2; display: flex; flex-direction: column; gap: 4px; }
+        /* Right: Controls & History */
+        .side-r { flex: 1.25; display: flex; flex-direction: column; gap: 5px; }
         .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
-        .n-btn { padding: 8px 0; border: none; border-radius: 4px; font-weight: bold; color: white; cursor: pointer; font-size: 13px; transition: 0.1s; }
-        .n-btn:active { transform: scale(0.9); }
+        .btn { padding: 10px 0; border: none; border-radius: 5px; font-weight: bold; color: white; font-size: 14px; cursor: pointer; transition: 0.1s; }
+        .btn:active { transform: scale(0.92); opacity: 0.8; }
         
         .v0 { background: linear-gradient(45deg, #ff4757 50%, #a55eea 50%); }
         .v5 { background: linear-gradient(45deg, #2ed573 50%, #a55eea 50%); }
         .red { background: #ff4757; }
         .green { background: #2ed573; }
 
-        .table-area { flex: 1; overflow-y: auto; background: #08081a; border-radius: 6px; border: 1px solid #1a1a3a; }
-        table { width: 100%; border-collapse: collapse; font-size: 9px; }
-        th { background: #151535; padding: 4px; color: #888; position: sticky; top: 0; text-align: center; }
-        td { padding: 4px; text-align: center; border-bottom: 1px solid #151535; }
-        .win { color: #00ff88; font-weight: bold; }
-        .loss { color: #ff4d4d; font-weight: bold; }
-        
-        /* Custom Scrollbar */
-        .table-area::-webkit-scrollbar { width: 3px; }
-        .table-area::-webkit-scrollbar-thumb { background: #2a2a5e; border-radius: 10px; }
+        .list-box { flex: 1; overflow-y: auto; background: #07071a; border-radius: 6px; border: 1px solid #151535; }
+        table { width: 100%; border-collapse: collapse; font-size: 10px; }
+        th { background: #151535; padding: 5px; color: #777; position: sticky; top: 0; font-size: 9px; }
+        td { padding: 5px; text-align: center; border-bottom: 1px solid #151535; }
+        .win { color: #00ff88; font-weight: bold; border: 1px solid #00ff88; border-radius: 3px; padding: 1px 3px; }
+        .loss { color: #ff4d4d; font-weight: bold; opacity: 0.8; }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <div class="left-panel">
-        <div class="prd-info" id="pID">...732</div>
+<div class="main-card">
+    <div class="side-l">
+        <div id="pID">PRD: -----</div>
         <div class="timer" id="timer">00:30</div>
-        <div class="loader" id="loader"></div>
-        <div id="resText">WAIT</div>
+        <div class="ring" id="loader"></div>
+        <div id="resText">READY</div>
     </div>
 
-    <div class="right-panel">
+    <div class="side-r">
         <div class="grid">
-            <button class="n-btn v0" onclick="run(0)">0</button>
-            <button class="n-btn green" onclick="run(1)">1</button>
-            <button class="n-btn red" onclick="run(2)">2</button>
-            <button class="n-btn green" onclick="run(3)">3</button>
-            <button class="n-btn red" onclick="run(4)">4</button>
-            <button class="n-btn v5" onclick="run(5)">5</button>
-            <button class="n-btn red" onclick="run(6)">6</button>
-            <button class="n-btn green" onclick="run(7)">7</button>
-            <button class="n-btn red" onclick="run(8)">8</button>
-            <button class="n-btn green" onclick="run(9)">9</button>
+            <button class="btn v0" onclick="process(0)">0</button>
+            <button class="btn green" onclick="process(1)">1</button>
+            <button class="btn red" onclick="process(2)">2</button>
+            <button class="btn green" onclick="process(3)">3</button>
+            <button class="btn red" onclick="process(4)">4</button>
+            <button class="btn v5" onclick="process(5)">5</button>
+            <button class="btn red" onclick="process(6)">6</button>
+            <button class="btn green" onclick="process(7)">7</button>
+            <button class="btn red" onclick="process(8)">8</button>
+            <button class="btn green" onclick="process(9)">9</button>
         </div>
         
-        <div class="table-area">
+        <div class="list-box">
             <table>
                 <thead><tr><th>PRD</th><th>PRED</th><th>RES</th><th>ST</th></tr></thead>
                 <tbody id="logs"></tbody>
@@ -74,79 +71,106 @@
 </div>
 
 <script>
-    let currentP = "";
-    let data = JSON.parse(localStorage.getItem('wingo_pro_compact')) || [];
+    let isBusy = false;
+    let historyData = JSON.parse(localStorage.getItem('wingo_pro_final')) || [];
 
-    function sync() {
+    // --- Core Timer & Sync Function ---
+    function refresh() {
         const now = new Date();
-        const s = now.getSeconds();
-        const timeLeft = 30 - (s % 30);
-        const totalS = (now.getHours() * 3600) + (now.getMinutes() * 60) + s;
-        const baseS = (19 * 3600) + (27 * 60); 
-        const id = 51676 + Math.floor((totalS - baseS) / 30); 
+        const sec = now.getSeconds();
+        const timeLeft = 30 - (sec % 30);
+        
+        // Sync Logic (Based on your April 8, 2026 data)
+        const totalSec = (now.getHours() * 3600) + (now.getMinutes() * 60) + sec;
+        const base = (19 * 3600) + (27 * 60); 
+        const currentID = 51676 + Math.floor((totalSec - base) / 30);
 
-        document.getElementById('pID').innerText = "PRD: " + id;
+        document.getElementById('pID').innerText = "PRD: " + currentID;
         document.getElementById('timer').innerText = "00:" + (timeLeft < 10 ? "0" + timeLeft : timeLeft);
 
-        if (timeLeft === 29) {
-            document.getElementById('resText').innerText = "WAIT";
-            document.getElementById('resText').style.color = "white";
-            document.getElementById('loader').classList.remove('loading');
-            currentP = "";
+        // Auto Reset for new period
+        if (timeLeft === 29 && isBusy) {
+            resetUI();
         }
     }
 
-    function run(n) {
-        if (currentP !== "") return;
-        
+    function resetUI() {
+        document.getElementById('resText').innerText = "READY";
+        document.getElementById('resText').style.color = "white";
+        document.getElementById('loader').classList.remove('loading');
+        isBusy = false;
+    }
+
+    function process(num) {
+        if (isBusy) return;
+        isBusy = true;
+
         document.getElementById('resText').innerText = "";
         document.getElementById('loader').classList.add('loading');
 
         setTimeout(() => {
             document.getElementById('loader').classList.remove('loading');
             
-            // Logic: Analyzing last results for pattern
-            const lastOnes = data.slice(0, 3).map(x => x.b);
-            currentP = (lastOnes.length === 3 && lastOnes.every(v => v === lastOnes[0])) ? 
-                       (lastOnes[0] === "RED" ? "GREEN" : "RED") : 
-                       (Math.random() > 0.5 ? "RED" : "GREEN");
+            // Pattern Analysis (Simple anti-trend)
+            const lastThree = historyData.slice(0, 3).map(x => x.base);
+            let nextMove = (lastThree.length === 3 && lastThree.every(v => v === lastThree[0])) 
+                           ? (lastThree[0] === "RED" ? "GREEN" : "RED") 
+                           : (Math.random() > 0.5 ? "RED" : "GREEN");
 
+            const lastSavedPred = localStorage.getItem('last_prediction') || "N/A";
+
+            // Win/Loss Calculation (0=Red Win, 5=Green Win)
+            let actualColor = (num % 2 === 0) ? "RED" : "GREEN";
+            if (num === 0) actualColor = "RED+V";
+            if (num === 5) actualColor = "GRN+V";
+
+            let resultStatus = "LOSS";
+            if (lastSavedPred !== "N/A" && actualColor.includes(lastSavedPred)) {
+                resultStatus = "WIN";
+            }
+
+            const currentIdNum = document.getElementById('pID').innerText.split(' ')[1];
+            
+            // Save Record
+            historyData.unshift({ 
+                p: currentIdNum - 1, 
+                pr: lastSavedPred, 
+                re: actualColor, 
+                st: resultStatus,
+                base: (num % 2 === 0 ? "RED" : "GREEN") 
+            });
+
+            if (historyData.length > 15) historyData.pop();
+            
+            localStorage.setItem('wingo_pro_final', JSON.stringify(historyData));
+            localStorage.setItem('last_prediction', nextMove);
+            
             const txt = document.getElementById('resText');
-            txt.innerText = currentP;
-            txt.style.color = (currentP === "RED") ? "#ff4757" : "#2ed573";
-
-            // Win Logic including Violet (0/5)
-            let lastSaved = localStorage.getItem('last_c') || "N/A";
-            let realC = (n % 2 === 0) ? "RED" : "GREEN";
-            if (n === 0) realC = "RED+VI";
-            if (n === 5) realC = "GRN+VI";
-
-            let st = "LOSS";
-            if (lastSaved !== "N/A" && realC.includes(lastSaved)) st = "WIN";
-
-            const pNum = document.getElementById('pID').innerText.split(': ')[1];
-            data.unshift({ p: pNum - 1, pr: lastSaved, re: realC, s: st, b: (n % 2 === 0 ? "RED" : "GREEN") });
-
-            if (data.length > 20) data.pop(); // Ab 20 lines tak save hongi
-            localStorage.setItem('wingo_pro_compact', JSON.stringify(data));
-            localStorage.setItem('last_c', currentP);
-            show();
-        }, 600);
+            txt.innerText = nextMove;
+            txt.style.color = (nextMove === "RED") ? "#ff4757" : "#2ed573";
+            
+            renderTable();
+        }, 800);
     }
 
-    function show() {
-        document.getElementById('logs').innerHTML = data.map(d => `
+    function renderTable() {
+        const table = document.getElementById('logs');
+        table.innerHTML = historyData.map(h => `
             <tr>
-                <td>${d.p}</td>
-                <td style="color:${d.pr==='RED'?'#ff4757':'#2ed573'}">${d.pr}</td>
-                <td style="font-size:8px">${d.re}</td>
-                <td class="${d.s.toLowerCase()}">${d.s}</td>
+                <td>...${h.p.toString().slice(-3)}</td>
+                <td style="color:${h.pr === 'RED' ? '#ff4757' : '#2ed573'}">${h.pr}</td>
+                <td style="font-size:8px; color:#aaa;">${h.re}</td>
+                <td><span class="${h.st.toLowerCase()}">${h.st}</span></td>
             </tr>
         `).join('');
     }
 
-    setInterval(sync, 1000);
-    show();
+    // Force run every second
+    setInterval(refresh, 1000);
+    
+    // Initial calls
+    refresh();
+    renderTable();
 </script>
 </body>
 </html>
