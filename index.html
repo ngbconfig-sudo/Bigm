@@ -1,167 +1,152 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title id="pageTitle">Loading...</title> 
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@700;900&display=swap" rel="stylesheet">
-<style>
-:root {
-  --bg: #000;
-  --tele-blue-start: #5fd3ff;
-  --tele-blue-end: #2d8cf0;
-  --card-grad: linear-gradient(90deg,#b3e5ff,#c7a6ff,#ffb6e6);
-  --pill-bg: linear-gradient(180deg,#071026,#021020);
-}
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: #fff; font-family: 'Inter', sans-serif; overflow-x: hidden; }
-.top-panel { position: fixed; top: 10px; left: 0; right: 0; display: flex; justify-content: center; z-index: 1000; }
-.container { width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 0 12px; }
-.open-tele { width: 100%; text-align: center; background: linear-gradient(90deg,var(--tele-blue-start),var(--tele-blue-end)); color: #fff; font-weight: 900; font-size: 14px; letter-spacing: 1px; border-radius: 8px; padding: 10px 12px; text-decoration: none; box-shadow: 0 8px 18px rgba(45,140,240,0.2); }
-.photo-card { width: 100%; background: var(--card-grad); border-radius: 12px; padding: 14px; box-shadow: 0 10px 25px rgba(0,0,0,0.6); display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
-.title { font-size: 16px; font-weight: 900; color: #001b2e; } 
-.row-show { display: flex; align-items: center; justify-content: center; gap: 8px; }
-.show-text { font-size: 13px; font-weight: 800; color: #012b3a; }
-.small-switch { position: relative; width: 46px; height: 24px; }
-.small-switch input { opacity: 0; width: 0; height: 0; }
-.small-slider { position: absolute; inset: 0; border-radius: 20px; background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.1); }
-.small-slider:before { content: ""; position: absolute; left: 4px; top: 4px; width: 16px; height: 16px; border-radius: 50%; background: #ff8b6b; transition: 0.3s; }
-.small-switch input:checked + .small-slider { background: linear-gradient(90deg,#7efcc5,#2de6a1); }
-.small-switch input:checked + .small-slider:before { transform: translateX(22px); background: #fff; }
-.series-text { font-weight: 900; font-size: 14px; color: #022b36; }
-.size-text { font-weight: 900; font-size: 15px; color: #ff8b6b; }
-.pills { display: flex; justify-content: center; gap: 10px; margin-top: 6px; }
-.pill { width: 60px; height: 42px; border-radius: 25px; background: var(--pill-bg); color: #dfffe7; font-weight: 900; font-size: 20px; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 25px rgba(0,0,0,0.6),inset 0 -6px 12px rgba(255,255,255,0.02); position: relative; overflow: hidden; }
-.loader-inner { position: absolute; width: 28px; height: 28px; border: 4px solid rgba(255,255,255,0.2); border-top-color: #00d4ff; border-radius: 50%; animation: spin 1s linear infinite; display: none; }
-@keyframes spin { to { transform: rotate(360deg); } }
-.game-wrap { position: fixed; left: 0; right: 0; bottom: 0; background: #000; transition: top 0.3s ease; }
-.game-wrap.number-hidden { top: 120px; }
-.game-wrap:not(.number-hidden) { top: 230px; }
-.game-iframe { width: 100%; height: 100%; border: 0; display: block; }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body { background: #050515; color: white; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 4px; overflow: hidden; height: 220px; }
+        .container { display: flex; gap: 6px; height: 100%; }
+        
+        /* Left: Prediction & Scanning */
+        .left-panel { flex: 0.8; background: #0c0c25; border-radius: 12px; border: 1px solid #1e1e45; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+        .prd-info { font-size: 10px; color: #00d2ff; text-transform: uppercase; letter-spacing: 1px; }
+        .timer { font-size: 20px; color: #ff9f43; font-weight: bold; margin: 2px 0; }
+        
+        .loader { width: 65px; height: 65px; border: 3px solid #151535; border-top: 3px solid #00d2ff; border-radius: 50%; display: none; }
+        .loading { display: block; animation: spin 0.7s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        #resText { font-size: 22px; font-weight: 900; position: absolute; top: 58%; text-shadow: 0 0 10px rgba(0,210,255,0.4); }
 
-<!-- Firebase SDKs -->
-<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
-<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+        /* Right: Inputs & History */
+        .right-panel { flex: 1.2; display: flex; flex-direction: column; gap: 4px; }
+        .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
+        .n-btn { padding: 8px 0; border: none; border-radius: 4px; font-weight: bold; color: white; cursor: pointer; font-size: 13px; transition: 0.1s; }
+        .n-btn:active { transform: scale(0.9); }
+        
+        .v0 { background: linear-gradient(45deg, #ff4757 50%, #a55eea 50%); }
+        .v5 { background: linear-gradient(45deg, #2ed573 50%, #a55eea 50%); }
+        .red { background: #ff4757; }
+        .green { background: #2ed573; }
+
+        .table-area { flex: 1; overflow-y: auto; background: #08081a; border-radius: 6px; border: 1px solid #1a1a3a; }
+        table { width: 100%; border-collapse: collapse; font-size: 9px; }
+        th { background: #151535; padding: 4px; color: #888; position: sticky; top: 0; text-align: center; }
+        td { padding: 4px; text-align: center; border-bottom: 1px solid #151535; }
+        .win { color: #00ff88; font-weight: bold; }
+        .loss { color: #ff4d4d; font-weight: bold; }
+        
+        /* Custom Scrollbar */
+        .table-area::-webkit-scrollbar { width: 3px; }
+        .table-area::-webkit-scrollbar-thumb { background: #2a2a5e; border-radius: 10px; }
+    </style>
 </head>
 <body>
 
-<div class="top-panel">
-  <div class="container">
-    <a href="#" class="open-tele" target="_blank">OPEN TELEGRAM</a>
-
-    <div class="photo-card">
-      <div class="title" id="mainHackName">Loading Hack Name...</div> 
-      <div class="row-show">
-        <div class="show-text">Show Number</div>
-        <label class="small-switch">
-          <input type="checkbox" id="photoToggle" checked>
-          <span class="small-slider"></span>
-        </label>
-      </div>
-      <div class="series-text" id="seriesText">PERIOD | ---</div>
-      <div class="size-text" id="sizeText">--</div>
-      <div class="pills">
-        <div class="pill"><div id="pill1">-</div><div class="loader-inner" id="load1"></div></div>
-        <div class="pill"><div id="pill2">-</div><div class="loader-inner" id="load2"></div></div>
-        <div class="pill"><div id="pill3">-</div><div class="loader-inner" id="load3"></div></div>
-      </div>
+<div class="container">
+    <div class="left-panel">
+        <div class="prd-info" id="pID">...732</div>
+        <div class="timer" id="timer">00:30</div>
+        <div class="loader" id="loader"></div>
+        <div id="resText">WAIT</div>
     </div>
-  </div>
-</div>
 
-<div class="game-wrap number-hidden" id="gameWrap">
-  <iframe class="game-iframe" src="#" allowfullscreen></iframe>
+    <div class="right-panel">
+        <div class="grid">
+            <button class="n-btn v0" onclick="run(0)">0</button>
+            <button class="n-btn green" onclick="run(1)">1</button>
+            <button class="n-btn red" onclick="run(2)">2</button>
+            <button class="n-btn green" onclick="run(3)">3</button>
+            <button class="n-btn red" onclick="run(4)">4</button>
+            <button class="n-btn v5" onclick="run(5)">5</button>
+            <button class="n-btn red" onclick="run(6)">6</button>
+            <button class="n-btn green" onclick="run(7)">7</button>
+            <button class="n-btn red" onclick="run(8)">8</button>
+            <button class="n-btn green" onclick="run(9)">9</button>
+        </div>
+        
+        <div class="table-area">
+            <table>
+                <thead><tr><th>PRD</th><th>PRED</th><th>RES</th><th>ST</th></tr></thead>
+                <tbody id="logs"></tbody>
+            </table>
+        </div>
+    </div>
 </div>
 
 <script>
-(function(){
-  const API_URL = 'https://api.bdg88zf.com/api/webapi/GetGameIssue';
-  const API_PAYLOAD = {
-    typeId: 1, language: 0,
-    random: "40079dcba93a48769c6ee9d4d4fae23f",
-    signature: "D12108C4F57C549D82B23A91E0FA20AE",
-    timestamp: 1727792520
-  };
+    let currentP = "";
+    let data = JSON.parse(localStorage.getItem('wingo_pro_compact')) || [];
 
-  const p1=document.getElementById('pill1'),p2=document.getElementById('pill2'),
-        p3=document.getElementById('pill3'),l1=document.getElementById('load1'),
-        l2=document.getElementById('load2'),l3=document.getElementById('load3'),
-        seriesText=document.getElementById('seriesText'),
-        sizeText=document.getElementById('sizeText'),
-        toggle=document.getElementById('photoToggle'),
-        wrap=document.getElementById('gameWrap');
+    function sync() {
+        const now = new Date();
+        const s = now.getSeconds();
+        const timeLeft = 30 - (s % 30);
+        const totalS = (now.getHours() * 3600) + (now.getMinutes() * 60) + s;
+        const baseS = (19 * 3600) + (27 * 60); 
+        const id = 51676 + Math.floor((totalS - baseS) / 30); 
 
-  const mainHackNameEl=document.getElementById('mainHackName');
-  const telegramLinkEl=document.querySelector('.open-tele');
-  const gameIframeEl=document.querySelector('.game-iframe');
+        document.getElementById('pID').innerText = "PRD: " + id;
+        document.getElementById('timer').innerText = "00:" + (timeLeft < 10 ? "0" + timeLeft : timeLeft);
 
-  let lastPeriod=null, animating=false;
-  const LOGIC={
-    1:{number:'0/2/4',size:'SMALL',color:'#4cc9ff'},
-    2:{number:'0/7/4',size:'SMALL',color:'#4cc9ff'},
-    3:{number:'7/1/9',size:'BIGG',color:'#ff8b6b'},
-    4:{number:'6/8/2',size:'BIGG',color:'#ff8b6b'},
-    5:{number:'5/9/3',size:'BIGG',color:'#ff8b6b'},
-    6:{number:'5/7/0',size:'BIGG',color:'#ff8b6b'},
-    7:{number:'0/2/8',size:'SMALL',color:'#4cc9ff'},
-    8:{number:'4/6/1',size:'SMALL',color:'#4cc9ff'},
-    9:{number:'1/3/9',size:'SMALL',color:'#4cc9ff'},
-    0:{number:'5/9/7',size:'BIGG',color:'#ff8b6b'}
-  };
-
-  function showLoaders(){[l1,l2,l3].forEach(l=>l.style.display='block');[p1,p2,p3].forEach(p=>p.style.visibility='hidden');}
-  function hideLoaders(){[l1,l2,l3].forEach(l=>l.style.display='none');[p1,p2,p3].forEach(p=>p.style.visibility='visible');}
-  function renderPrediction(numStr,size,color){const parts=numStr.split('/');p1.textContent=parts[0];p2.textContent=parts[1];p3.textContent=parts[2];sizeText.textContent=size;sizeText.style.color=color;}
-  toggle.addEventListener('change',()=>{if(toggle.checked){[p1,p2,p3].forEach(p=>p.style.visibility='visible');wrap.classList.remove('number-hidden');}else{[p1,p2,p3].forEach(p=>p.style.visibility='hidden');wrap.classList.add('number-hidden');}});
-
-  async function fetchPeriod(){
-    try{
-      const res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(API_PAYLOAD)});
-      const j=await res.json();
-      if(j&&j.code===0&&j.data&&j.data.issueNumber){
-        const currentPeriod=j.data.issueNumber.toString();
-        const lastDigit=parseInt(currentPeriod.slice(-1));
-        if(currentPeriod!==lastPeriod&&!animating){
-          lastPeriod=currentPeriod;animating=true;
-          const logic=LOGIC[lastDigit];const last3=currentPeriod.slice(-3);
-          seriesText.textContent='PERIOD | '+last3;
-          if(logic){showLoaders();setTimeout(()=>{hideLoaders();renderPrediction(logic.number,logic.size,logic.color);animating=false;},3000);}
-          else{renderPrediction('-/-/-','---','white');animating=false;}
+        if (timeLeft === 29) {
+            document.getElementById('resText').innerText = "WAIT";
+            document.getElementById('resText').style.color = "white";
+            document.getElementById('loader').classList.remove('loading');
+            currentP = "";
         }
-      }
-    }catch(e){console.error('API error',e);}
-  }
+    }
 
-  fetchPeriod();setInterval(fetchPeriod,1500);
+    function run(n) {
+        if (currentP !== "") return;
+        
+        document.getElementById('resText').innerText = "";
+        document.getElementById('loader').classList.add('loading');
 
-  // =========================================================
-  // 🔥 Firebase Integration (akcolourx)
-  // =========================================================
-  const firebaseConfig = {
-    apiKey: "AIzaSyBe0DFtj7BtQk7COzLI95xzSnwRrsNmEFg",
-    authDomain: "akcolourx.firebaseapp.com",
-    databaseURL: "https://akcolourx-default-rtdb.firebaseio.com",
-    projectId: "akcolourx",
-    storageBucket: "akcolourx.firebasestorage.app",
-    messagingSenderId: "662788096317",
-    appId: "1:662788096317:android:8e3e0435128bceb7578554"
-  };
+        setTimeout(() => {
+            document.getElementById('loader').classList.remove('loading');
+            
+            // Logic: Analyzing last results for pattern
+            const lastOnes = data.slice(0, 3).map(x => x.b);
+            currentP = (lastOnes.length === 3 && lastOnes.every(v => v === lastOnes[0])) ? 
+                       (lastOnes[0] === "RED" ? "GREEN" : "RED") : 
+                       (Math.random() > 0.5 ? "RED" : "GREEN");
 
-  firebase.initializeApp(firebaseConfig);
-  const db=firebase.database();
-  const settingsRef=db.ref('settings');
+            const txt = document.getElementById('resText');
+            txt.innerText = currentP;
+            txt.style.color = (currentP === "RED") ? "#ff4757" : "#2ed573";
 
-  settingsRef.on('value',snapshot=>{
-    const data=snapshot.val()||{};
-    const hackName=data.hackName||'KING PREDICTION VIP';
-    mainHackNameEl.textContent=hackName;
-    document.title=hackName;
-    telegramLinkEl.href=data.telegramLink||telegramLinkEl.href;
-    gameIframeEl.src=data.gameIframeSrc||gameIframeEl.src;
-  });
-})();
+            // Win Logic including Violet (0/5)
+            let lastSaved = localStorage.getItem('last_c') || "N/A";
+            let realC = (n % 2 === 0) ? "RED" : "GREEN";
+            if (n === 0) realC = "RED+VI";
+            if (n === 5) realC = "GRN+VI";
+
+            let st = "LOSS";
+            if (lastSaved !== "N/A" && realC.includes(lastSaved)) st = "WIN";
+
+            const pNum = document.getElementById('pID').innerText.split(': ')[1];
+            data.unshift({ p: pNum - 1, pr: lastSaved, re: realC, s: st, b: (n % 2 === 0 ? "RED" : "GREEN") });
+
+            if (data.length > 20) data.pop(); // Ab 20 lines tak save hongi
+            localStorage.setItem('wingo_pro_compact', JSON.stringify(data));
+            localStorage.setItem('last_c', currentP);
+            show();
+        }, 600);
+    }
+
+    function show() {
+        document.getElementById('logs').innerHTML = data.map(d => `
+            <tr>
+                <td>${d.p}</td>
+                <td style="color:${d.pr==='RED'?'#ff4757':'#2ed573'}">${d.pr}</td>
+                <td style="font-size:8px">${d.re}</td>
+                <td class="${d.s.toLowerCase()}">${d.s}</td>
+            </tr>
+        `).join('');
+    }
+
+    setInterval(sync, 1000);
+    show();
 </script>
 </body>
 </html>
-
